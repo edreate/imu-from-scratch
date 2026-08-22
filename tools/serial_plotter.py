@@ -10,10 +10,18 @@ rather than something you read off a wall of numbers.
     python tools/serial_plotter.py                    # port autodetected
     python tools/serial_plotter.py --window 20        # 20 s of history on screen
     python tools/serial_plotter.py --port /dev/cu.usbmodem2101 --theme dark
+    python tools/serial_plotter.py --alpha 0.95       # trust gravity a bit more
 
 Column names carry their unit as a suffix, which is what puts a signal on the
 right panel with the right axis label. Later stages get their panels for free:
 print `roll_deg,pitch_deg,yaw_deg` and an orientation panel appears.
+
+When the stream carries the six raw channels, that is exactly what happens
+here: a complementary filter runs on the host and appends `roll_deg,pitch_deg`,
+so an Orientation panel shows up under the raw ones. It integrates the gyro for
+the fast changes and leans on gravity for the slow truth — `--alpha` sets the
+blend, `--no-fusion` turns it off. This is the estimate the firmware will grow
+into; running it here first means you can watch it work before flashing it.
 
 Space pauses the view and `q` quits. Nothing is written to disk — this is a
 window onto the port, not a recorder.
@@ -23,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import math
 import queue
 import re
 import sys
@@ -145,6 +154,101 @@ def name_columns(count: int, override=None):
     if count == len(DEFAULT_COLUMNS):
         return list(DEFAULT_COLUMNS)
     return [f"ch{i + 1}" for i in range(count)]
+
+
+# ------------------------------------------------------------------- fusion --
+
+# The five channels the filter needs. `gz` is absent on purpose: yaw does not
+# tilt the gravity vector, so an accelerometer cannot anchor it and integrating
+# gz alone would only produce a number that drifts away in silence.
+FUSION_INPUTS = ("ax", "ay", "az", "gx", "gy")
+FUSION_OUTPUTS = ("roll_deg", "pitch_deg")
+
+
+def wrap180(angle: float) -> float:
+    """Fold an angle into [-180, 180) so ±180° is one place and not two."""
+    return (angle + 180.0) % 360.0 - 180.0
+
+
+def fusion_inputs(columns):
+    """Indices of ax..gy in the stream, or None if this stream can't be fused."""
+    bases = [split_unit(c)[0] for c in columns]
+    try:
+        indices = [bases.index(name) for name in FUSION_INPUTS]
+    except ValueError:
+        return None
+    # atan2 cares about the ratio of the accel axes, so g or m/s² both work —
+    # but the gyro is integrated as-is, so its unit has to be the one we assume.
+    if split_unit(columns[indices[3]])[1] != "dps":
+        return None
+    return indices
+
+
+class ComplementaryFilter:
+    """Roll and pitch in degrees: integrate the gyro, anchor to gravity.
+
+    The accelerometer says where down is — correct on average, but jumpy, and
+    any real acceleration fakes a tilt. The gyro says how fast the angle is
+    changing — smooth, but its small bias integrates into an error that grows
+    without bound. Blending them with a weight `alpha` near 1 keeps the gyro's
+    motion and lets gravity pull the estimate back by the remaining
+    (1 - alpha) every step, so neither the noise nor the drift takes over.
+
+    Two limits come with the simplicity. Yaw is missing, because turning about
+    the vertical axis leaves gravity where it was and nothing here can see it.
+    And gravity stops distinguishing roll near ±90° of pitch, where the axis
+    it would measure roll around is the one it points along.
+    """
+
+    def __init__(self, alpha: float = 0.98, settle: float = 1.0):
+        self.alpha = alpha
+        self.settle = settle  # seconds of stillness used to measure the bias
+        self.roll = self.pitch = 0.0
+        self.bias = (0.0, 0.0)
+        self._sums = [0.0, 0.0]
+        self._samples = 0
+        self._t0 = self._t = None
+
+    @property
+    def calibrating(self) -> bool:
+        return self._t is not None and self._t - self._t0 < self.settle
+
+    def update(self, t: float, ax: float, ay: float, az: float,
+               gx: float, gy: float) -> tuple[float, float]:
+        # Where gravity puts "down" in the sensor frame.
+        roll_acc = math.degrees(math.atan2(ay, az))
+        pitch_acc = math.degrees(math.atan2(-ax, math.hypot(ay, az)))
+
+        if self._t is None:
+            # Initial alignment: the first gravity reading is the starting angle,
+            # so the trace opens at the true tilt instead of ramping up from zero.
+            self._t0 = self._t = t
+            self.roll, self.pitch = roll_acc, pitch_acc
+            return self.roll, self.pitch
+
+        dt, self._t = t - self._t, t
+
+        if self.calibrating:
+            # Hold the board still. A gyro at rest still reports a small rate,
+            # and integrating that offset is precisely what makes an estimate
+            # drift — so average it now and subtract it from here on.
+            self._sums[0] += gx
+            self._sums[1] += gy
+            self._samples += 1
+            self.bias = (self._sums[0] / self._samples, self._sums[1] / self._samples)
+            self.roll, self.pitch = roll_acc, pitch_acc
+            return self.roll, self.pitch
+
+        # Gyro path: integrate the de-biased rate over the elapsed time.
+        roll = self.roll + (gx - self.bias[0]) * dt
+        pitch = self.pitch + (gy - self.bias[1]) * dt
+
+        # Fuse. This is alpha*gyro + (1-alpha)*accel, written as a nudge from
+        # the gyro estimate toward gravity so the roll term can take the short
+        # way round: blending +179° with -179° directly would swing 358°.
+        self.roll = wrap180(roll + (1 - self.alpha) * wrap180(roll_acc - roll))
+        self.pitch = pitch + (1 - self.alpha) * (pitch_acc - pitch)
+        return self.roll, self.pitch
 
 
 # ------------------------------------------------------------------ buffers --
@@ -428,10 +532,27 @@ def run_live(args) -> int:
             pending.append(parsed[1])
 
     print("# columns: " + ", ".join(columns))
-    traces = Traces(columns, args.max_points)
 
-    chart = Chart(columns, args.theme, "IMU serial stream",
-                  f"{port} @ {args.baud} bd · {'rolling ' + str(args.window) + ' s window' if args.window else 'full run'}")
+    # The filter's own columns are appended to the stream's, so they reach the
+    # chart through the same unit-suffix routing as everything else and land on
+    # their own Orientation panel with no special case anywhere below.
+    inputs = None if args.no_fusion else fusion_inputs(columns)
+    plotted = list(columns)
+    fusion = None
+    if inputs:
+        fusion = ComplementaryFilter(args.alpha, args.settle)
+        plotted += list(FUSION_OUTPUTS)
+        print(f"# fusion: complementary filter, alpha={args.alpha} "
+              f"— hold the board still for {args.settle:.0f}s to zero the gyro")
+    elif not args.no_fusion:
+        print("# fusion: off — needs ax,ay,az in g or m/s² and gx,gy in °/s")
+
+    traces = Traces(plotted, args.max_points)
+
+    subtitle = f"{port} @ {args.baud} bd · {'rolling ' + str(args.window) + ' s window' if args.window else 'full run'}"
+    if fusion:
+        subtitle += f" · complementary filter α={args.alpha}"
+    chart = Chart(plotted, args.theme, "IMU serial stream", subtitle)
 
     state = {"paused": False, "t0": None, "dropped": 0}
 
@@ -449,6 +570,8 @@ def run_live(args) -> int:
         if len(values) != len(columns):
             state["dropped"] += 1
             return
+        if fusion:
+            values = values + list(fusion.update(t, *(values[i] for i in inputs)))
         traces.append(t, values)
 
     for values in pending:
@@ -472,6 +595,8 @@ def run_live(args) -> int:
         times, series = traces.window(args.window)
         chart.update(times, series, args.window, freeze_x=state["paused"])
         status = f"{len(traces)} samples · {traces.rate_hz():.1f} Hz"
+        if fusion and fusion.calibrating:
+            status += " · measuring gyro bias — hold still"
         if state["dropped"]:
             status += f" · {state['dropped']} malformed"
         if state["paused"]:
@@ -504,6 +629,12 @@ def main() -> int:
                     help="ring-buffer depth per signal")
     ap.add_argument("--fps", type=float, default=25.0, help="redraw rate")
     ap.add_argument("--theme", choices=sorted(THEMES), default="light")
+    ap.add_argument("--alpha", type=float, default=0.98,
+                    help="complementary filter blend: 1 = gyro only, 0 = accel only")
+    ap.add_argument("--settle", type=float, default=1.0,
+                    help="seconds of stillness used to measure the gyro bias")
+    ap.add_argument("--no-fusion", action="store_true",
+                    help="plot the raw channels only, without roll/pitch")
     ap.add_argument("--columns", type=lambda s: s.split(","),
                     help="column names if the board prints no header")
     ap.add_argument("--no-reset", action="store_true",
@@ -514,6 +645,8 @@ def main() -> int:
 
     if args.window <= 0:
         args.window = None
+    if not 0.0 <= args.alpha <= 1.0:
+        sys.exit("--alpha is a blend weight and has to sit between 0 and 1")
     if matplotlib.get_backend().lower() == "agg":
         sys.exit("matplotlib has no display backend (Agg) — this needs a GUI; "
                  "try MPLBACKEND=TkAgg or run it outside a headless session")
