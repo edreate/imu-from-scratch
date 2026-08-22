@@ -1,0 +1,132 @@
+<mxfile host="imu-from-scratch" type="device">
+  <diagram name="serial-plotter" id="serial-plotter-workflow">
+    <mxGraphModel dx="1400" dy="900" background="#FCFCFB" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="serial_plotter.py — how a sample gets from the board to the screen" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="26" width="900" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="One thread reads the port, the GUI thread draws what it finds. Nothing is written to disk." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#52514E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="54" width="900" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ group frames ============================ -->
+        <mxCell id="gb1" value="board" style="rounded=1;html=1;fillColor=#F5F9FE;strokeColor=#B9D4F2;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#2A78D6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="260" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="gb2" value="reader thread — SerialSource" style="rounded=1;html=1;fillColor=#FEF6F2;strokeColor=#F6C6AE;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#C4501F;" vertex="1" parent="1">
+          <mxGeometry x="330" y="100" width="270" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="gb3" value="GUI thread — startup" style="rounded=1;html=1;fillColor=#F2FBF7;strokeColor=#A9E2CC;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#14805A;" vertex="1" parent="1">
+          <mxGeometry x="880" y="100" width="300" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="gb4" value="every frame — FuncAnimation, --fps" style="rounded=1;html=1;fillColor=#F2FBF7;strokeColor=#A9E2CC;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#14805A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="1140" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="gb5" value="Chart.update()" style="rounded=1;html=1;fillColor=#E8F7F0;strokeColor=#A9E2CC;dashed=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=2;fontSize=11;fontStyle=2;fontColor=#14805A;" vertex="1" parent="1">
+          <mxGeometry x="55" y="600" width="1110" height="112" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ board ============================ -->
+        <mxCell id="h1" value="&lt;b&gt;BMI160 → ESP32-C3&lt;/b&gt;&lt;br&gt;prints one CSV row per sample&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;ax_g,ay_g,az_g,gx_dps,… @ 20 Hz&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F1FC;strokeColor=#2A78D6;fontSize=11;fontColor=#0B0B0B;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="native USB-CDC&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;/dev/cu.usbmodem*&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F1FC;strokeColor=#2A78D6;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="60" y="240" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ reader thread ============================ -->
+        <mxCell id="r1" value="autodetect() — Espressif VID 0x303A&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;or an explicit --port&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE7;strokeColor=#EB6834;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="350" y="140" width="230" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="pulse RTS → board reboots&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;catches the header line (--no-reset skips)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE7;strokeColor=#EB6834;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="350" y="200" width="230" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="readline() loop, 0.2 s timeout&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;never blocks the GUI&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE7;strokeColor=#EB6834;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="350" y="265" width="230" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ queue ============================ -->
+        <mxCell id="q1" value="&lt;b&gt;Queue&lt;/b&gt;&lt;br&gt;20 000 lines&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;full → drop, never stall&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#F0EFEC;strokeColor=#898781;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="650" y="165" width="170" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ startup ============================ -->
+        <mxCell id="s1" value="wait ≤ --wait s for the first CSV row" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="900" y="138" width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="parse_line(): header → column names&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;banner + I2C scan → stderr&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="900" y="188" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="group_panels(): unit suffix picks the panel&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;_g → Accelerometer · _dps → Gyroscope · _deg → Orientation&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="900" y="246" width="260" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;Chart&lt;/b&gt; — one panel per unit, three series colours,&lt;br&gt;legend + zero line + a readout per trace" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="880" y="350" width="300" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ frame loop ============================ -->
+        <mxCell id="f1" value="drain ≤ 2000 queued lines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="65" y="500" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="parse_line() → floats&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;malformed rows counted, not plotted&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="345" y="500" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="&lt;b&gt;Traces.append()&lt;/b&gt;&lt;br&gt;ring buffers, --max-points deep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="625" y="500" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="traces.window(--window)&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;the last N seconds&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="905" y="500" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="lines + end dots&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;set_data per series&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="65" y="637" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" value="_ylim(): padded limits,&lt;br&gt;held so the plot cannot swim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="345" y="637" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f7" value="_place_labels(): spread()&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;overlapping readouts pushed apart, leaders drawn&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="625" y="637" width="250" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="f8" value="canvas redraw&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;status: samples · Hz&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1BAF7A;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="905" y="637" width="250" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ output ============================ -->
+        <mxCell id="o1" value="&lt;b&gt;plot window&lt;/b&gt;&lt;br&gt;space freezes the view · q quits" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0B0B0B;fontSize=11;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="485" y="790" width="250" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ============================ edges ============================ -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="h1" target="h2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="bytes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;fontSize=10;fontColor=#52514E;" edge="1" parent="1" source="h2" target="r3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="r1" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="r2" target="r3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="lines" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;fontSize=10;fontColor=#52514E;" edge="1" parent="1" source="r3" target="q1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="once" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;fontSize=10;fontColor=#52514E;" edge="1" parent="1" source="q1" target="s1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="s1" target="s2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="s2" target="s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="s3" target="c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="then every frame" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;fontSize=10;fontColor=#52514E;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c1" target="f1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="240" y="378" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="each frame" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;fontSize=10;fontColor=#52514E;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="q1" target="f1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="735" y="425" /><mxPoint x="115" y="425" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f1" target="f2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f2" target="f3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f3" target="f4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="f4" target="f5">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1030" y="578" /><mxPoint x="190" y="578" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f5" target="f6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f6" target="f7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;" edge="1" parent="1" source="f7" target="f8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="f8" target="o1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1030" y="768" /><mxPoint x="610" y="768" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

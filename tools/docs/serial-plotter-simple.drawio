@@ -1,0 +1,44 @@
+<mxfile host="imu-from-scratch" type="device">
+  <diagram name="serial-plotter-simple" id="serial-plotter-simple">
+    <mxGraphModel dx="1160" dy="340" background="#FCFCFB" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="340" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="serial_plotter.py — the short version" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="700" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Read a line, turn it into numbers, draw it. Then do it again. Nothing is saved." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#52514E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="700" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b1" value="&lt;b&gt;1 · the board talks&lt;/b&gt;&lt;br&gt;&lt;br&gt;every 50 ms it prints one line:&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;0.01,0.02,1.00,3.1,-0.4,0.8&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F1FC;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="&lt;b&gt;2 · the script listens&lt;/b&gt;&lt;br&gt;&lt;br&gt;it reads that line off&lt;br&gt;the USB port" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="260" y="160" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="&lt;b&gt;3 · text becomes numbers&lt;/b&gt;&lt;br&gt;&lt;br&gt;six floats, one per axis&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;anything else is ignored&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="&lt;b&gt;4 · keep the recent past&lt;/b&gt;&lt;br&gt;&lt;br&gt;the last 10 seconds,&lt;br&gt;older samples fall off" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="700" y="160" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="&lt;b&gt;5 · draw&lt;/b&gt;&lt;br&gt;&lt;br&gt;one panel for g, one for °/s,&lt;br&gt;25 times a second" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="920" y="160" width="180" height="115" as="geometry" />
+        </mxCell>
+
+
+        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;" edge="1" parent="1" source="b1" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;" edge="1" parent="1" source="b2" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="loop" value="and again, and again" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2A78D6;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=12;fontColor=#2A78D6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;verticalAlign=bottom;" edge="1" parent="1" source="b5" target="b2">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="120" /><mxPoint x="350" y="120" /></Array></mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
