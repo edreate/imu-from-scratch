@@ -15,30 +15,15 @@ import argparse
 import datetime as dt
 import pathlib
 import sys
-import time
 
 try:
     import serial
-    from serial.tools import list_ports
 except ImportError:  # pragma: no cover
     sys.exit("pyserial is missing — run `make setup`")
 
+from serial_io import autodetect, open_port
+
 DEFAULT_BAUD = 115200
-
-
-ESPRESSIF_VID = 0x303A  # native USB-CDC / JTAG on the ESP32-C3
-
-
-def autodetect() -> str:
-    """Prefer an Espressif port; other USB modems (monitors, phones) are noise."""
-    ports = list(list_ports.comports())
-    espressif = [p.device for p in ports if p.vid == ESPRESSIF_VID]
-    if len(espressif) == 1:
-        return espressif[0]
-    candidates = espressif or [p.device for p in ports if "usbmodem" in p.device or "usbserial" in p.device]
-    if not candidates:
-        sys.exit("no serial port found — is the board plugged in?")
-    sys.exit("several ports found, pick one with --port: " + ", ".join(candidates))
 
 
 def open_log():
@@ -65,17 +50,7 @@ def main() -> int:
 
     print(f"# {port} @ {args.baud} — Ctrl-C to quit")
     try:
-        # The board reboots when the CDC port opens; a short timeout keeps
-        # Ctrl-C responsive while we wait for that first line.
-        with serial.Serial(port, args.baud, timeout=0.2) as ser:
-            if not args.no_reset:
-                # Opening the native USB-CDC port does not restart the chip, so
-                # pulse RTS to catch the boot banner instead of joining midway.
-                ser.setDTR(False)
-                ser.setRTS(True)
-                time.sleep(0.1)
-                ser.setRTS(False)
-                ser.reset_input_buffer()
+        with open_port(port, args.baud, reset=not args.no_reset) as ser:
             start = dt.datetime.now()
             while True:
                 raw = ser.readline()
