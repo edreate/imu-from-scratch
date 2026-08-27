@@ -1,0 +1,111 @@
+<mxfile host="imu-from-scratch" type="device">
+  <diagram name="wiring" id="wiring">
+    <mxGraphModel dx="980" dy="620" background="#FCFCFB" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="wiring — 6 jumper wires, no soldering" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="700" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Female-to-female jumpers, sensor pads on the left, the SuperMini&#39;s left-hand header on the right." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#52514E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="800" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bmi" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FB;strokeColor=#7B61C4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="120" y="100" width="180" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="bmilabel" value="BMI160&#10;breakout" style="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="140" y="110" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="esp" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F1FC;strokeColor=#2A78D6;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="660" y="100" width="200" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="esplabel" value="ESP32-C3&#10;SuperMini" style="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="690" y="110" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p_vin" value="VIN" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="170" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_3v3" value="3V3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F1F1EE;strokeColor=#C3C2B7;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="250" y="212" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_gnd" value="GND" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="254" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_scl" value="SCL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="296" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sda" value="SDA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="338" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sdo" value="SDO / SA0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="380" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_cs" value="CS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B61C4;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="422" width="70" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="p_unused" value="OCS · INT1 · INT2&#10;SCX · SDX" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F1F1EE;strokeColor=#C3C2B7;fontSize=11;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="135" y="464" width="115" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="q_v5" value="V5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F1F1EE;strokeColor=#C3C2B7;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="640" y="170" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_gd" value="GD" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="212" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_v3" value="V3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="254" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_rx" value="RX (GPIO20)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="296" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_tx" value="TX (GPIO21)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="338" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_2" value="2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F1F1EE;strokeColor=#C3C2B7;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="640" y="380" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_1" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="422" width="80" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="q_0" value="0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="464" width="80" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="w_pwr" value="3.3 V power" style="edgeStyle=none;html=1;strokeColor=#D0342C;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#D0342C;verticalAlign=bottom;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_vin" target="q_v3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w_gnd" value="ground" style="edgeStyle=none;html=1;strokeColor=#0B0B0B;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#0B0B0B;verticalAlign=top;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_gnd" target="q_gd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w_sck" value="clock" style="edgeStyle=none;html=1;strokeColor=#2A78D6;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#2A78D6;verticalAlign=bottom;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_scl" target="q_tx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w_mosi" value="data to sensor (MOSI)" style="edgeStyle=none;html=1;strokeColor=#EB6834;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#EB6834;verticalAlign=top;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_sda" target="q_rx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w_miso" value="data from sensor (MISO)" style="edgeStyle=none;html=1;strokeColor=#1BAF7A;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#1BAF7A;verticalAlign=bottom;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_sdo" target="q_1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w_cs" value="chip select" style="edgeStyle=none;html=1;strokeColor=#7B61C4;strokeWidth=2.5;endArrow=none;fontSize=11;fontColor=#7B61C4;verticalAlign=bottom;labelBackgroundColor=#FCFCFB;" edge="1" parent="1" source="p_cs" target="q_0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="call_3v3" value="leave the sensor&#39;s 3V3 pad empty — it is a power &lt;i&gt;output&lt;/i&gt;, not an input" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="330" y="115" width="300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="call_unused" value="grey pads and pins: leave unconnected" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="120" y="545" width="400" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="call_usb" value="USB-C to your computer ⟶" style="text;html=1;align=right;verticalAlign=middle;fontSize=12;fontColor=#52514E;" vertex="1" parent="1">
+          <mxGeometry x="660" y="545" width="200" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

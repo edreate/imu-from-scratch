@@ -5,6 +5,7 @@
 #   make upload    flash the board
 #   make dev       upload + monitor  (the everyday loop)
 #   make monitor   serial monitor
+#   make plot      live plot of the sensor stream (+ roll/pitch)
 #   make clean     drop build artifacts
 #
 # Override the serial port per-invocation:  make dev PORT=/dev/cu.usbmodem2101
@@ -36,7 +37,7 @@ $(PIO):
 	@echo "==> creating $(VENV)"
 	@python3 -m venv $(VENV)
 	@$(VENV)/bin/pip install --quiet --upgrade pip
-	@$(VENV)/bin/pip install --quiet platformio pyserial
+	@$(VENV)/bin/pip install --quiet -r requirements.txt
 
 .PHONY: deps
 deps: $(PIO) ## Download the ESP32 platform, toolchain and libraries
@@ -72,6 +73,10 @@ monitor: $(PIO) ## Serial monitor (Ctrl-C to quit)
 .PHONY: log
 log: $(PIO) ## Timestamped monitor that also tees to logs/serial-*.log
 	@$(PY) tools/serial_monitor.py --port $(PORT) --baud $(BAUD) --log
+
+.PHONY: plot
+plot: $(PIO) ## Live plot of the sensor stream; pass flags via ARGS="--port ..."
+	@$(PY) tools/serial_plotter.py $(ARGS)
 
 .PHONY: ports
 ports: $(PIO) ## List the serial ports currently attached

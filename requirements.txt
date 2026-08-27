@@ -1,0 +1,4 @@
+# Python tools used by this project (installed into .venv by `make setup`)
+platformio
+pyserial
+matplotlib

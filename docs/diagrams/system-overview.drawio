@@ -1,0 +1,50 @@
+<mxfile host="imu-from-scratch" type="device">
+  <diagram name="system-overview" id="system-overview">
+    <mxGraphModel dx="1120" dy="360" background="#FCFCFB" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="the big picture" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="700" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="A motion sensor, a tiny computer, a USB cable, and two helper programs on your machine." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#52514E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="760" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sensor" value="&lt;b&gt;BMI160&lt;/b&gt;&lt;br&gt;motion sensor&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;feels acceleration&lt;br&gt;and rotation&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F1FC;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="170" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="board" value="&lt;b&gt;ESP32-C3 SuperMini&lt;/b&gt;&lt;br&gt;reads the sensor and prints&lt;br&gt;one line of numbers, 20× a second&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;tiny OLED shows a live readout&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="320" y="140" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="computer" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#898781;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="100" width="400" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="computerlabel" value="your computer" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#0B0B0B;" vertex="1" parent="1">
+          <mxGeometry x="696" y="108" width="200" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="plot" value="&lt;b&gt;make plot&lt;/b&gt;&lt;br&gt;live graphs, plus roll &amp;amp; pitch&lt;br&gt;&lt;font color=&quot;#52514E&quot;&gt;(complementary filter)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="700" y="140" width="175" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="log" value="&lt;b&gt;make log&lt;/b&gt;&lt;br&gt;save every line&lt;br&gt;into &lt;font face=&quot;monospace&quot;&gt;logs/&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4EC;strokeColor=#EB6834;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="895" y="140" width="165" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="6 jumper wires (SPI)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=12;fontColor=#52514E;verticalAlign=bottom;" edge="1" parent="1" source="sensor" target="board">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="USB cable — plain text,&#10;one CSV line per sample" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#898781;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=12;fontColor=#52514E;verticalAlign=bottom;" edge="1" parent="1" source="board" target="computer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note" value="Everything on the wire is readable text — any serial monitor can show it." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#898781;" vertex="1" parent="1">
+          <mxGeometry x="320" y="290" width="520" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

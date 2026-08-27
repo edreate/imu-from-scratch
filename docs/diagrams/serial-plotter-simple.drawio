@@ -24,7 +24,7 @@
         <mxCell id="b4" value="&lt;b&gt;4 · keep the recent past&lt;/b&gt;&lt;br&gt;&lt;br&gt;the last 10 seconds,&lt;br&gt;older samples fall off" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2A78D6;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="700" y="160" width="180" height="115" as="geometry" />
         </mxCell>
-        <mxCell id="b5" value="&lt;b&gt;5 · draw&lt;/b&gt;&lt;br&gt;&lt;br&gt;one panel for g, one for °/s,&lt;br&gt;25 times a second" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
+        <mxCell id="b5" value="&lt;b&gt;5 · draw&lt;/b&gt;&lt;br&gt;&lt;br&gt;a panel per signal, grouped&lt;br&gt;by unit, 25 times a second" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F7F0;strokeColor=#1BAF7A;fontSize=13;fontColor=#0B0B0B;spacing=6;" vertex="1" parent="1">
           <mxGeometry x="920" y="160" width="180" height="115" as="geometry" />
         </mxCell>
 
